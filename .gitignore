@@ -1,0 +1,25 @@
+# Credenciales (usa secrets.example.h como plantilla)
+secrets.h
+
+# PlatformIO
+.pio/
+.vscode/
+
+# MCUXpresso / Eclipse (salidas de compilación)
+Debug/
+Release/
+*.o
+*.elf
+*.bin
+*.axf
+*.map
+
+# Documento editable (se publica el PDF)
+docs/*.docx
+
+# Temporales de Office y del sistema
+~$*
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store

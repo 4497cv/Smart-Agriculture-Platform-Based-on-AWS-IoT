@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cableado ESP8266</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a bench wiring sheet, clear and exact, for someone holding jumper wires.
+   IDEA: the laminated hookup card that ships in a sensor kit.
+   PICTURE: the NodeMCU with every used pin wired to its part, real wire colours, no crossings.
+   COLOUR and TYPE: white bench, wire colours as the only hues; Schibsted Grotesk.
+   LAYOUT: title, the big wiring figure, then the pin-by-pin table and the checks. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1412);--ink:light-dark(#141816,#e6ebe8);--mute:light-dark(#5b6560,#9aa59f);--line:light-dark(#dfe4e1,#29312d);
+--red:#d62828;--blk:light-dark(#1d1d1d,#c9cfcc);--yel:#e0a800;--ora:#f07a10;--blu:#1f6fe0;--pur:#8a3ffc;--brn:#9a5b2e;--mag:#d0218f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.5vw,46px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px}
+.lede{max-width:68ch;margin:0;color:var(--mute)}
+pre,.scroll{overflow-x:auto}
+figure{margin:24px 0 0}
+.wiring{display:block;width:100%;min-width:820px;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+.w{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.r{stroke:var(--red)}.k{stroke:var(--blk)}.y{stroke:var(--yel)}.o{stroke:var(--ora)}.b{stroke:var(--blu)}.p{stroke:var(--pur)}.n{stroke:var(--brn)}.m{stroke:var(--mag);stroke-dasharray:7 6}
+.dot{fill:var(--ink)}
+.t{font:12px "Schibsted Grotesk",sans-serif;fill:var(--ink)}
+.tb{font:600 13px "Schibsted Grotesk",sans-serif;fill:var(--ink)}
+.th{font:800 15px "Schibsted Grotesk",sans-serif;fill:var(--ink)}
+.pl{font:12px "Schibsted Grotesk",sans-serif;fill:#c9d3cd}
+.pl.u{font-weight:800;fill:#ffffff}
+.board{fill:#1b2420;stroke:light-dark(#0b0f0d,#56645d);stroke-width:2}
+.tag{fill:var(--bg);stroke:var(--mag);stroke-width:1.5}
+.tagt{font:600 12px "Schibsted Grotesk",sans-serif;fill:var(--mag)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.pin{white-space:nowrap;font-weight:600}
+.sw{display:inline-block;width:26px;height:6px;border-radius:3px;vertical-align:middle;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px;margin-top:8px}
+.grid p{margin:0 0 4px}
+.grid h3{font-size:17px;margin:0 0 4px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band">
+<h1>Cableado del ESP8266 con DHT11, sensor de suelo y LDR</h1>
+<p class="lede">Conexiones para <b>esp8266_wifi_udp.ino</b> en una NodeMCU 1.0 (ESP-12E). El sensor de suelo y la LDR comparten la única entrada analógica (A0). Por eso cada uno se alimenta desde sus propios pines y solo mientras se mide.</p>
+
+<figure>
+<div class="scroll">
+<svg class="wiring" viewBox="190 80 980 615" role="img" aria-label="NodeMCU: D2 a DATA del DHT11, 3V3 y GND al DHT11, GND y D5 al sensor de suelo, A0 al AOUT del sensor de suelo y al nodo entre la LDR y la resistencia de 10 kilo-ohm, D6 a la LDR, D7 a la resistencia, y puente opcional de D0 a RST.">
+<!-- Board -->
+<rect class="board" x="300" y="105" width="170" height="505" rx="12"/>
+<rect x="355" y="114" width="60" height="118" rx="4" fill="#b9c0c4" stroke="#7d868b"/>
+<path d="M362 124 h46 v10 h-40 v10 h40 v10 h-46" fill="none" stroke="#6c757a" stroke-width="2"/>
+<text x="385" y="200" text-anchor="middle" style="font:600 10px sans-serif;fill:#3d4549">ESP-12E</text>
+<text transform="translate(392 420) rotate(-90)" text-anchor="middle" style="font:600 13px 'Schibsted Grotesk',sans-serif;fill:#9fb0a7">NodeMCU 1.0</text>
+<rect x="365" y="500" width="40" height="40" rx="3" fill="#0d1210"/>
+<rect x="361" y="598" width="48" height="30" rx="4" fill="#9aa3a8" stroke="#6c757a"/>
+<g id="pins"></g>
+
+<!-- DHT11 -->
+<text class="th" x="880" y="180">DHT11</text>
+<text class="t" x="940" y="180" fill-opacity=".7">temperatura y humedad del aire</text>
+<rect x="880" y="190" width="125" height="92" rx="6" fill="#3b8ede" stroke="#1d5fa3" stroke-width="2"/>
+<g fill="#cfe3f7"><rect x="955" y="200" width="40" height="72" rx="3"/></g>
+<g stroke="#3b8ede" stroke-width="3"><line x1="955" y1="214" x2="995" y2="214"/><line x1="955" y1="228" x2="995" y2="228"/><line x1="955" y1="242" x2="995" y2="242"/><line x1="955" y1="256" x2="995" y2="256"/></g>
+<text class="t" x="890" y="214" style="fill:#fff;font-weight:600">DATA</text>
+<text class="t" x="890" y="239" style="fill:#fff;font-weight:600">VCC</text>
+<text class="t" x="890" y="264" style="fill:#fff;font-weight:600">GND</text>
+
+<!-- Soil sensor -->
+<text class="th" x="880" y="304">Sensor de suelo</text>
+<text class="t" x="1008" y="304" fill-opacity=".7">capacitivo</text>
+<path d="M930 316 H1110 L1160 360 L1110 404 H930 Z" fill="#26302b" style="stroke:light-dark(#0b0f0d,#62726a)" stroke-width="2"/>
+<path d="M960 335 H1100 M960 385 H1100" stroke="#e7ece9" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="1035" y="364" text-anchor="middle" style="font:600 11px sans-serif;fill:#b9c6bf">parte que va en la tierra</text>
+<rect x="880" y="312" width="52" height="96" rx="5" fill="#1b2420" style="stroke:light-dark(#0b0f0d,#62726a)" stroke-width="2"/>
+<text class="t" x="887" y="334" style="fill:#fff;font-weight:600">GND</text>
+<text class="t" x="887" y="364" style="fill:#fff;font-weight:600">VCC</text>
+<text class="t" x="887" y="394" style="fill:#fff;font-weight:600">AOUT</text>
+
+<!-- Wires -->
+<path class="w y" d="M456 210 H880"/>
+<path class="w r" d="M456 300 H780 V235 H880"/>
+<path class="w k" d="M456 330 H880 M810 330 V260 H880"/>
+<path class="w o" d="M456 360 H880"/>
+<path class="w b" d="M314 150 H200 V665 H840 V390 H880"/>
+<path class="w b" d="M670 580 V665 M720 512 V580 H620 V525"/>
+<path class="w p" d="M456 390 H720 V468"/>
+<path class="w n" d="M456 420 H620 V455"/>
+<circle class="dot" cx="810" cy="330" r="5"/>
+<circle class="dot" cx="670" cy="580" r="5"/>
+<circle class="dot" cx="670" cy="665" r="5"/>
+
+<!-- Resistor 10k -->
+<rect x="609" y="455" width="22" height="70" rx="9" fill="#e3c79a" stroke="#a5865a" stroke-width="1.5"/>
+<rect x="609" y="467" width="22" height="6" fill="#8b4513"/><rect x="609" y="480" width="22" height="6" fill="#111"/><rect x="609" y="493" width="22" height="6" fill="#f07a10"/><rect x="609" y="510" width="22" height="5" fill="#c9a227"/>
+<text class="tb" x="598" y="486" text-anchor="end">10 kΩ</text>
+<text class="t" x="598" y="502" text-anchor="end" fill-opacity=".7">café-negro-naranja</text>
+
+<!-- LDR -->
+<circle cx="720" cy="490" r="22" fill="#f4e6c4" stroke="#b3965a" stroke-width="2"/>
+<path d="M706 478 h28 M734 478 v8 h-28 v8 h28 v8 h-28" fill="none" stroke="#b5452d" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M776 432 L748 462 M790 450 L758 478" stroke="var(--yel)" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M748 462 l2 -10 M748 462 l10 -2 M758 478 l2 -10 M758 478 l10 -2" stroke="var(--yel)" stroke-width="2.5" stroke-linecap="round"/>
+<text class="tb" x="752" y="512">LDR</text>
+<text class="t" x="678" y="604">nodo A0</text>
+<text class="t" x="214" y="656">A0 compartido (suelo + LDR)</text>
+
+<!-- Deep sleep jumper (stubs) -->
+<path class="w m" d="M456 150 H520"/>
+<rect class="tag" x="522" y="138" width="150" height="24" rx="12"/>
+<text class="tagt" x="597" y="154" text-anchor="middle">puente a RST (opcional)</text>
+<path class="w m" d="M314 510 H272"/>
+<rect class="tag" x="212" y="498" width="58" height="24" rx="12"/>
+<text class="tagt" x="241" y="514" text-anchor="middle">a D0</text>
+</svg>
+</div>
+<figcaption>Cada cable sale de un pin de la NodeMCU y llega directo a su sensor, sin cruzarse con otro. Los puntos negros son uniones: un GND alimenta a los dos sensores, y el cable azul de A0 une el AOUT del sensor de suelo con el punto medio entre la LDR y la resistencia. El puente rosa D0 ↔ RST solo hace falta en modo bajo consumo.</figcaption>
+</figure>
+</section>
+
+<section class="band">
+<h2>Conexión por conexión</h2>
+<table class="stack">
+<thead><tr><th>NodeMCU</th><th>Va a</th><th>Cable</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td class="pin">D2 · GPIO 4</td><td>DHT11 DATA</td><td><span class="sw" style="background:var(--yel)"></span>amarillo</td><td>Lectura de temperatura y humedad. Si usas el DHT11 suelto de 4 patas, agrega una resistencia de 10 kΩ entre DATA y 3V3; el módulo de 3 pines ya la trae.</td></tr>
+<tr><td class="pin">3V3</td><td>DHT11 VCC</td><td><span class="sw" style="background:var(--red)"></span>rojo</td><td>Alimentación fija del DHT11.</td></tr>
+<tr><td class="pin">GND</td><td>DHT11 GND y suelo GND</td><td><span class="sw" style="background:var(--blk)"></span>negro</td><td>Tierra común. Usa cualquier pin GND de la placa.</td></tr>
+<tr><td class="pin">D5 · GPIO 14</td><td>Suelo VCC</td><td><span class="sw" style="background:var(--ora)"></span>naranja</td><td>El sketch lo enciende solo 200 ms al medir. No lo pases a 3V3: con alimentación fija, el sensor estorbaría la lectura de la LDR.</td></tr>
+<tr><td class="pin">A0</td><td>Suelo AOUT y nodo LDR/10 kΩ</td><td><span class="sw" style="background:var(--blu)"></span>azul</td><td>La única entrada analógica, compartida. En la NodeMCU acepta de 0 a 3.2 V.</td></tr>
+<tr><td class="pin">D6 · GPIO 12</td><td>Una pata de la LDR</td><td><span class="sw" style="background:var(--pur)"></span>morado</td><td>Se pone en 3.3 V solo al medir la luz. La otra pata de la LDR va al nodo A0.</td></tr>
+<tr><td class="pin">D7 · GPIO 13</td><td>Una pata de la resistencia 10 kΩ</td><td><span class="sw" style="background:var(--brn)"></span>café</td><td>Se pone en GND solo al medir la luz. La otra pata de la resistencia va al nodo A0.</td></tr>
+<tr><td class="pin">D0 · GPIO 16</td><td>RST</td><td><span class="sw" style="background:var(--mag)"></span>rosa, punteado</td><td>Solo con <b>LOW_POWER_MODE 1</b>: el temporizador despierta a la placa por este puente. Quítalo si falla la carga del sketch.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="band">
+<h2>Antes de conectar el USB</h2>
+<div class="grid">
+<div><h3>La LDR y la resistencia no van a 3V3 ni a GND</h3><p>Sus extremos van a D6 y D7. Así, mientras se mide el suelo, el divisor queda flotando y no le baja el voltaje a A0. Si los conectas a 3V3 y GND fijos, la lectura del suelo sale mal.</p></div>
+<div><h3>Revisa la serigrafía de tus módulos</h3><p>El orden de VCC, DATA y GND cambia entre fabricantes de módulos DHT11, y algunos sensores de suelo marcan AOUT como “A” o “SIG”. Conecta según el nombre del pin, no según su posición.</p></div>
+<div><h3>Calibra con el modo de prueba</h3><p>Con <b>SENSOR_TEST_MODE 1</b>, abre el monitor serie a 115200. Anota los mV del suelo al aire y en agua, y los de la luz tapando la LDR y con luz directa. Copia esos valores a SOIL_DRY_MV, SOIL_WET_MV, LIGHT_DARK_MV y LIGHT_BRIGHT_MV.</p></div>
+<div><h3>LED de la placa</h3><p>D4 (GPIO 2) tiene el LED azul integrado: parpadea en modo prueba y queda encendido mientras hay WiFi. No conectes nada en D4, D3 ni D8: la placa los usa para arrancar.</p></div>
+</div>
+</section>
+
+<script>
+{
+  const L = ["A0","RSV","RSV","SD3","SD2","SD1","CMD","SD0","CLK","GND","3V3","EN","RST","GND","VIN"];
+  const R = ["D0","D1","D2","D3","D4","3V3","GND","D5","D6","D7","D8","RX","TX","GND","3V3"];
+  const usedL = {0:"var(--blu)",12:"var(--mag)"};
+  const usedR = {0:"var(--mag)",2:"var(--yel)",5:"var(--red)",6:"#9aa09d",7:"var(--ora)",8:"var(--pur)",9:"var(--brn)"};
+  const pin = (x, y, c) => c
+    ? `<circle cx="${x}" cy="${y}" r="7" fill="${c}" stroke="#fff" stroke-width="1.5"/>`
+    : `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#7c8a83" stroke-width="2"/>`;
+  const g = document.getElementById("pins");
+  g.innerHTML =
+    L.map((n, i) => { const y = 150 + 30 * i, c = usedL[i];
+      return pin(314, y, c) + `<text class="pl${c ? " u" : ""}" x="326" y="${y + 4}">${n}</text>`; }).join("") +
+    R.map((n, i) => { const y = 150 + 30 * i, c = usedR[i];
+      return pin(456, y, c) + `<text class="pl${c ? " u" : ""}" x="444" y="${y + 4}" text-anchor="end">${n}</text>`; }).join("");
+}
+</script>
+</body>
+</html>
